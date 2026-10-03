@@ -19,10 +19,7 @@ const EmployeeLeave = () => {
 
         const token = await getToken();
 
-        if (!token) {
-          console.log("CLERK TOKEN NOT FOUND");
-          return;
-        }
+        if (!token) return;
 
         const res = await axios.get(
           `${API_URL}/api/leave/employee/${id}`,
@@ -72,176 +69,218 @@ const EmployeeLeave = () => {
 
   if (loading) {
     return (
-      <div className="min-h-full bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-600 font-medium">
+      <div className="fixed inset-0 flex items-center justify-center bg-gray-50">
+        <p className="text-sm text-gray-600">
           Loading leave history...
-        </div>
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-full bg-gray-50 p-5">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-black">
-          Employee Leave History
-        </h1>
+    <div className="fixed inset-0 bg-gray-50 overflow-hidden">
+      <div className="h-full w-full flex flex-col p-3 overflow-hidden">
 
-        <p className="text-sm text-gray-500 mt-1">
-          View leave records and status for this employee
-        </p>
-      </div>
-
-      <div className="bg-white rounded-xl shadow-md p-5 mb-5">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div className="flex items-center justify-between shrink-0 mb-3">
           <div>
-            <p className="text-xs text-gray-500 mb-1">
-              Employee Name
-            </p>
+            <h1 className="text-xl font-bold text-gray-900">
+              Employee Leave History
+            </h1>
 
-            <h3 className="text-lg font-semibold text-teal-700">
-              {employee.name || "N/A"}
-            </h3>
+            <p className="text-xs text-gray-500">
+              View leave records and status
+            </p>
           </div>
 
-          <div>
-            <p className="text-xs text-gray-500 mb-1">
-              Department
+          <div className="bg-white border border-gray-200 rounded-lg px-4 py-2">
+            <p className="text-[10px] text-gray-500">
+              Total Leaves
             </p>
 
-            <h3 className="text-lg font-semibold text-teal-700">
-              {employee.department || "N/A"}
-            </h3>
-          </div>
-
-          <div>
-            <p className="text-xs text-gray-500 mb-1">
-              Employee Code
+            <p className="text-lg font-bold text-teal-600">
+              {leaves.length}
             </p>
-
-            <h3 className="text-lg font-semibold text-teal-700">
-              {employee.employeeCode || "N/A"}
-            </h3>
-          </div>
-
-          <div>
-            <p className="text-xs text-gray-500 mb-1">
-              Role
-            </p>
-
-            <h3 className="text-lg font-semibold text-teal-700 capitalize">
-              {employee.role || "N/A"}
-            </h3>
           </div>
         </div>
-      </div>
 
-      <div className="bg-white rounded-xl shadow-md overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[850px] text-sm">
-            <thead className="bg-teal-600 text-white">
-              <tr>
-                <th className="px-3 py-3 text-center">
-                  S.No
-                </th>
+        <div className="shrink-0 bg-white border border-gray-200 rounded-lg shadow-sm px-4 py-3 mb-3">
+          <div className="grid grid-cols-4 gap-4">
 
-                <th className="px-3 py-3 text-center">
-                  Leave Type
-                </th>
+            <div className="min-w-0">
+              <p className="text-[10px] text-gray-500">
+                Employee Name
+              </p>
 
-                <th className="px-3 py-3 text-center">
-                  From
-                </th>
+              <p
+                className="text-sm font-semibold text-teal-700 truncate"
+                title={employee.name || "N/A"}
+              >
+                {employee.name || "N/A"}
+              </p>
+            </div>
 
-                <th className="px-3 py-3 text-center">
-                  To
-                </th>
+            <div className="min-w-0">
+              <p className="text-[10px] text-gray-500">
+                Department
+              </p>
 
-                <th className="px-3 py-3 text-center">
-                  Days
-                </th>
+              <p
+                className="text-sm font-semibold text-teal-700 truncate"
+                title={employee.department || "N/A"}
+              >
+                {employee.department || "N/A"}
+              </p>
+            </div>
 
-                <th className="px-3 py-3 text-left">
-                  Reason
-                </th>
+            <div className="min-w-0">
+              <p className="text-[10px] text-gray-500">
+                Employee Code
+              </p>
 
-                <th className="px-3 py-3 text-center">
-                  Status
-                </th>
-              </tr>
-            </thead>
+              <p
+                className="text-sm font-semibold text-teal-700 truncate"
+                title={employee.employeeCode || "N/A"}
+              >
+                {employee.employeeCode || "N/A"}
+              </p>
+            </div>
 
-            <tbody>
-              {leaves.length > 0 ? (
-                leaves.map((leave, index) => (
-                  <tr
-                    key={leave._id}
-                    className="border-b hover:bg-gray-50 transition"
-                  >
-                    <td className="px-3 py-2.5 text-center">
-                      {index + 1}
-                    </td>
+            <div className="min-w-0">
+              <p className="text-[10px] text-gray-500">
+                Role
+              </p>
 
-                    <td className="px-3 py-2.5 text-center">
-                      {leave.leaveType || "N/A"}
-                    </td>
+              <p
+                className="text-sm font-semibold text-teal-700 capitalize truncate"
+                title={employee.role || "N/A"}
+              >
+                {employee.role || "N/A"}
+              </p>
+            </div>
 
-                    <td className="px-3 py-2.5 text-center">
-                      {leave.fromDate
-                        ? new Date(
-                            leave.fromDate
-                          ).toLocaleDateString("en-GB")
-                        : "N/A"}
-                    </td>
+          </div>
+        </div>
 
-                    <td className="px-3 py-2.5 text-center">
-                      {leave.toDate
-                        ? new Date(
-                            leave.toDate
-                          ).toLocaleDateString("en-GB")
-                        : "N/A"}
-                    </td>
+        <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
 
-                    <td className="px-3 py-2.5 text-center font-medium">
-                      {leave.totalDays || 0}
-                    </td>
+          <div className="h-full w-full overflow-hidden">
 
-                    <td className="px-3 py-2.5 max-w-xs">
-                      <span className="line-clamp-2">
-                        {leave.reason || "N/A"}
-                      </span>
-                    </td>
+            <table className="w-full table-fixed border-collapse">
 
-                    <td className="px-3 py-2.5 text-center">
-                      <span
-                        className={`
-                          inline-block
-                          px-2.5
-                          py-1
-                          rounded-full
-                          text-xs
-                          font-semibold
-                          ${badgeColor(leave.status)}
-                        `}
+              <thead className="bg-teal-600 text-white">
+                <tr className="h-10">
+
+                  <th className="w-[5%] px-2 text-center text-xs font-semibold">
+                    #
+                  </th>
+
+                  <th className="w-[16%] px-2 text-center text-xs font-semibold">
+                    Leave Type
+                  </th>
+
+                  <th className="w-[11%] px-2 text-center text-xs font-semibold">
+                    From
+                  </th>
+
+                  <th className="w-[11%] px-2 text-center text-xs font-semibold">
+                    To
+                  </th>
+
+                  <th className="w-[7%] px-2 text-center text-xs font-semibold">
+                    Days
+                  </th>
+
+                  <th className="w-[35%] px-2 text-left text-xs font-semibold">
+                    Reason
+                  </th>
+
+                  <th className="w-[15%] px-2 text-center text-xs font-semibold">
+                    Status
+                  </th>
+
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {leaves.length > 0 ? (
+                  leaves.map((leave, index) => (
+                    <tr
+                      key={leave._id}
+                      className="h-10 border-b border-gray-100 hover:bg-gray-50"
+                    >
+
+                      <td className="px-2 text-center text-xs text-gray-600">
+                        {index + 1}
+                      </td>
+
+                      <td
+                        className="px-2 text-center text-xs text-gray-700 truncate"
+                        title={leave.leaveType || "N/A"}
                       >
-                        {leave.status || "Pending"}
-                      </span>
+                        {leave.leaveType || "N/A"}
+                      </td>
+
+                      <td className="px-2 text-center text-xs text-gray-600">
+                        {leave.fromDate
+                          ? new Date(
+                              leave.fromDate
+                            ).toLocaleDateString("en-GB")
+                          : "N/A"}
+                      </td>
+
+                      <td className="px-2 text-center text-xs text-gray-600">
+                        {leave.toDate
+                          ? new Date(
+                              leave.toDate
+                            ).toLocaleDateString("en-GB")
+                          : "N/A"}
+                      </td>
+
+                      <td className="px-2 text-center text-xs font-semibold text-gray-700">
+                        {leave.totalDays || 0}
+                      </td>
+
+                      <td
+                        className="px-2 text-xs text-gray-600 truncate"
+                        title={leave.reason || "N/A"}
+                      >
+                        {leave.reason || "N/A"}
+                      </td>
+
+                      <td className="px-2 text-center">
+
+                        <span
+                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-semibold whitespace-nowrap ${badgeColor(
+                            leave.status
+                          )}`}
+                        >
+                          {leave.status || "Pending"}
+                        </span>
+
+                      </td>
+
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan="7"
+                      className="text-center py-10 text-sm text-gray-500"
+                    >
+                      No leave records found
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan="7"
-                    className="text-center py-12 text-gray-500"
-                  >
-                    No leave records found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                )}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
         </div>
+
       </div>
     </div>
   );

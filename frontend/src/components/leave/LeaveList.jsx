@@ -177,8 +177,8 @@ const LeaveList = () => {
 
   if (loading) {
     return (
-      <div className="h-[calc(100vh-64px)] flex items-center justify-center bg-gray-50">
-        <div className="text-gray-600 font-medium">
+      <div className="w-full h-full min-w-0 flex items-center justify-center bg-gray-50 overflow-hidden">
+        <div className="text-gray-600 font-medium text-sm">
           Loading leave requests...
         </div>
       </div>
@@ -186,54 +186,90 @@ const LeaveList = () => {
   }
 
   return (
-    <div className="min-h-full bg-gray-50 p-5">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-black">
-            Leave Management
-          </h1>
+    <div className="w-full h-full min-w-0 bg-gray-50 p-3 overflow-hidden">
+      <div className="w-full h-full min-w-0 flex flex-col overflow-hidden">
 
-          <p className="text-sm text-gray-500 mt-1">
-            Review and manage employee leave requests
-          </p>
+        <div className="shrink-0 flex items-center justify-between gap-4 mb-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold text-black truncate">
+              Leave Management
+            </h1>
+
+            <p className="text-xs text-gray-500 mt-1 truncate">
+              Review and manage employee leave requests
+            </p>
+          </div>
+
+          <input
+            type="text"
+            placeholder="Search employee, role, department..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="
+              w-[380px]
+              max-w-[40%]
+              shrink-0
+              px-4
+              py-2.5
+              border
+              border-gray-300
+              rounded-lg
+              text-sm
+              bg-white
+              outline-none
+              focus:ring-2
+              focus:ring-teal-500
+            "
+          />
         </div>
 
-        <input
-          type="text"
-          placeholder="Search employee, role, department..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="
-            w-72
-            px-4
-            py-2.5
-            border
-            border-gray-300
-            rounded-lg
-            text-sm
-            bg-white
-            outline-none
-            focus:ring-2
-            focus:ring-teal-500
-          "
-        />
-      </div>
+        <div className="flex-1 min-h-0 min-w-0 bg-white rounded-xl shadow-md overflow-hidden">
 
-      <div className="bg-white rounded-xl shadow-md overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[950px] text-center text-sm">
+          <table className="w-full h-auto table-fixed border-collapse text-center">
+
             <thead className="bg-teal-600 text-white">
-              <tr>
-                <th className="px-3 py-3">S.No</th>
-                <th className="px-3 py-3">Employee</th>
-                <th className="px-3 py-3">Role</th>
-                <th className="px-3 py-3">Department</th>
-                <th className="px-3 py-3">Leave Type</th>
-                <th className="px-3 py-3">From</th>
-                <th className="px-3 py-3">To</th>
-                <th className="px-3 py-3">Days</th>
-                <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Action</th>
+              <tr className="h-11">
+
+                <th className="w-[4%] px-1 text-xs font-semibold">
+                  S.No
+                </th>
+
+                <th className="w-[12%] px-2 text-xs font-semibold">
+                  Employee
+                </th>
+
+                <th className="w-[8%] px-1 text-xs font-semibold">
+                  Role
+                </th>
+
+                <th className="w-[10%] px-2 text-xs font-semibold">
+                  Department
+                </th>
+
+                <th className="w-[12%] px-2 text-xs font-semibold">
+                  Leave Type
+                </th>
+
+                <th className="w-[9%] px-1 text-xs font-semibold">
+                  From
+                </th>
+
+                <th className="w-[9%] px-1 text-xs font-semibold">
+                  To
+                </th>
+
+                <th className="w-[5%] px-1 text-xs font-semibold">
+                  Days
+                </th>
+
+                <th className="w-[9%] px-1 text-xs font-semibold">
+                  Status
+                </th>
+
+                <th className="w-[22%] px-1 text-xs font-semibold">
+                  Action
+                </th>
+
               </tr>
             </thead>
 
@@ -247,29 +283,44 @@ const LeaveList = () => {
                   return (
                     <tr
                       key={leave._id}
-                      className="border-b hover:bg-gray-50 transition"
+                      className="border-b border-gray-100 hover:bg-gray-50 transition h-11"
                     >
-                      <td className="px-3 py-2.5">
+                      <td className="px-1 text-xs text-gray-600">
                         {index + 1}
                       </td>
 
-                      <td className="px-3 py-2.5 font-medium">
-                        {leave.employeeName || "N/A"}
+                      <td className="px-2 text-left min-w-0">
+                        <p
+                          className="text-xs font-semibold text-gray-800 truncate"
+                          title={leave.employeeName || "N/A"}
+                        >
+                          {leave.employeeName || "N/A"}
+                        </p>
                       </td>
 
-                      <td className="px-3 py-2.5 capitalize">
+                      <td className="px-1 text-xs capitalize truncate">
                         {leave.employeeRole || "N/A"}
                       </td>
 
-                      <td className="px-3 py-2.5">
-                        {leave.department || "N/A"}
+                      <td className="px-2 text-xs truncate">
+                        <span
+                          className="block truncate"
+                          title={leave.department || "N/A"}
+                        >
+                          {leave.department || "N/A"}
+                        </span>
                       </td>
 
-                      <td className="px-3 py-2.5">
-                        {leave.leaveType || "N/A"}
+                      <td className="px-2 text-xs truncate">
+                        <span
+                          className="block truncate"
+                          title={leave.leaveType || "N/A"}
+                        >
+                          {leave.leaveType || "N/A"}
+                        </span>
                       </td>
 
-                      <td className="px-3 py-2.5">
+                      <td className="px-1 text-xs whitespace-nowrap">
                         {leave.fromDate
                           ? new Date(
                               leave.fromDate
@@ -277,7 +328,7 @@ const LeaveList = () => {
                           : "N/A"}
                       </td>
 
-                      <td className="px-3 py-2.5">
+                      <td className="px-1 text-xs whitespace-nowrap">
                         {leave.toDate
                           ? new Date(
                               leave.toDate
@@ -285,19 +336,20 @@ const LeaveList = () => {
                           : "N/A"}
                       </td>
 
-                      <td className="px-3 py-2.5 font-medium">
+                      <td className="px-1 text-xs font-semibold">
                         {leave.totalDays || 0}
                       </td>
 
-                      <td className="px-3 py-2.5">
+                      <td className="px-1">
                         <span
                           className={`
-                            inline-block
-                            px-2.5
+                            inline-flex
+                            px-2
                             py-1
                             rounded-full
-                            text-xs
+                            text-[10px]
                             font-semibold
+                            whitespace-nowrap
                             ${getStatusColor(
                               leave.status
                             )}
@@ -307,9 +359,10 @@ const LeaveList = () => {
                         </span>
                       </td>
 
-                      <td className="px-3 py-2.5">
+                      <td className="px-1">
                         {canApproveReject ? (
-                          <div className="flex justify-center gap-2">
+                          <div className="flex justify-center items-center gap-1">
+
                             <button
                               type="button"
                               onClick={() =>
@@ -319,16 +372,17 @@ const LeaveList = () => {
                                 )
                               }
                               className="
-                                px-3
-                                py-1
+                                px-2.5
+                                py-1.5
                                 rounded-md
                                 bg-green-600
                                 hover:bg-green-700
                                 text-white
-                                text-xs
-                                font-medium
+                                text-[10px]
+                                font-semibold
                                 cursor-pointer
                                 transition
+                                whitespace-nowrap
                               "
                             >
                               Approve
@@ -343,31 +397,33 @@ const LeaveList = () => {
                                 )
                               }
                               className="
-                                px-3
-                                py-1
+                                px-2.5
+                                py-1.5
                                 rounded-md
                                 bg-red-600
                                 hover:bg-red-700
                                 text-white
-                                text-xs
-                                font-medium
+                                text-[10px]
+                                font-semibold
                                 cursor-pointer
                                 transition
+                                whitespace-nowrap
                               "
                             >
                               Reject
                             </button>
+
                           </div>
                         ) : leave.status === "Pending" ? (
-                          <span className="text-gray-400 text-xs">
+                          <span className="text-gray-400 text-[10px]">
                             Awaiting approval
                           </span>
                         ) : leave.status === "Approved" ? (
-                          <span className="text-green-600 font-semibold text-xs">
+                          <span className="text-green-600 font-semibold text-[10px]">
                             Approved
                           </span>
                         ) : (
-                          <span className="text-red-600 font-semibold text-xs">
+                          <span className="text-red-600 font-semibold text-[10px]">
                             Rejected
                           </span>
                         )}
@@ -379,13 +435,14 @@ const LeaveList = () => {
                 <tr>
                   <td
                     colSpan="10"
-                    className="py-12 text-gray-500"
+                    className="py-10 text-gray-500 text-sm"
                   >
                     No matching leave requests found
                   </td>
                 </tr>
               )}
             </tbody>
+
           </table>
         </div>
       </div>
