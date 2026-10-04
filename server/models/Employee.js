@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 import { Schema } from "mongoose";
 
@@ -70,9 +71,15 @@ const employeeSchema = new Schema(
   }
 );
 
+employeeSchema.index({
+  companyId: 1,
+  userId: 1,
+});
+
 const Employee = mongoose.model(
   "Employee",
   employeeSchema
 );
 
 export default Employee;
+

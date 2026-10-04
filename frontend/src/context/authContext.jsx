@@ -1,3 +1,4 @@
+
 import axios from "axios";
 import React, {
   createContext,
@@ -13,6 +14,10 @@ import {
 import API_URL from "../api";
 
 export const userContext = createContext();
+
+const INACTIVITY_TIMEOUT = 5 * 60 * 1000;
+
+const TAB_SESSION_KEY = "ems_tab_session";
 
 const AuthContext = ({ children }) => {
   const {
@@ -30,7 +35,6 @@ const AuthContext = ({ children }) => {
     let cancelled = false;
 
     const verifyUser = async () => {
-      // Clerk is still loading
       if (!isLoaded) {
         return;
       }
@@ -58,6 +62,11 @@ const AuthContext = ({ children }) => {
       }
 
       try {
+        sessionStorage.setItem(
+          TAB_SESSION_KEY,
+          "active"
+        );
+
         const token = await getToken();
 
         if (!token) {
@@ -69,8 +78,6 @@ const AuthContext = ({ children }) => {
           return;
         }
 
-        console.log("CLERK TOKEN FOUND");
-
         const response = await axios.get(
           `${API_URL}/api/auth/verify`,
           {
@@ -78,11 +85,6 @@ const AuthContext = ({ children }) => {
               Authorization: `Bearer ${token}`,
             },
           }
-        );
-
-        console.log(
-          "EMS USER VERIFY RESPONSE:",
-          response.data
         );
 
         if (
@@ -121,9 +123,9 @@ const AuthContext = ({ children }) => {
   ]);
 
   const login = (userData) => {
-    console.log(
-      "EMS USER LOGGED IN:",
-      userData
+    sessionStorage.setItem(
+      TAB_SESSION_KEY,
+      "active"
     );
 
     setUser(userData);
@@ -134,6 +136,10 @@ const AuthContext = ({ children }) => {
     try {
       sessionStorage.removeItem(
         "ems_registration_in_progress"
+      );
+
+      sessionStorage.removeItem(
+        TAB_SESSION_KEY
       );
 
       await signOut();
@@ -147,6 +153,59 @@ const AuthContext = ({ children }) => {
       );
     }
   };
+
+  useEffect(() => {
+    if (
+      !isLoaded ||
+      !isSignedIn ||
+      !user
+    ) {
+      return;
+    }
+
+    let inactivityTimer;
+
+    const resetInactivityTimer = () => {
+      clearTimeout(inactivityTimer);
+
+      inactivityTimer = setTimeout(() => {
+        logout();
+      }, INACTIVITY_TIMEOUT);
+    };
+
+    const activityEvents = [
+      "mousemove",
+      "mousedown",
+      "keydown",
+      "touchstart",
+      "scroll",
+      "click",
+    ];
+
+    activityEvents.forEach((event) => {
+      window.addEventListener(
+        event,
+        resetInactivityTimer
+      );
+    });
+
+    resetInactivityTimer();
+
+    return () => {
+      clearTimeout(inactivityTimer);
+
+      activityEvents.forEach((event) => {
+        window.removeEventListener(
+          event,
+          resetInactivityTimer
+        );
+      });
+    };
+  }, [
+    isLoaded,
+    isSignedIn,
+    user,
+  ]);
 
   return (
     <userContext.Provider
@@ -164,3 +223,4 @@ const AuthContext = ({ children }) => {
 };
 
 export default AuthContext;
+

@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const leaveSchema = new mongoose.Schema(
@@ -57,4 +58,13 @@ const leaveSchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.model("Leave", leaveSchema);
+leaveSchema.index({
+  companyId: 1,
+  employeeId: 1,
+  status: 1,
+});
+
+const Leave = mongoose.model("Leave", leaveSchema);
+
+export default Leave;
+

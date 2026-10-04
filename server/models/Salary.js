@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const salarySchema = new mongoose.Schema(
@@ -50,4 +51,15 @@ const salarySchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.model("Salary", salarySchema);
+salarySchema.index({
+  companyId: 1,
+  employeeId: 1,
+});
+
+const Salary = mongoose.model(
+  "Salary",
+  salarySchema
+);
+
+export default Salary;
+

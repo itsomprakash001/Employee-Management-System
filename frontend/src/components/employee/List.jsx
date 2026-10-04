@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import DataTable from "react-data-table-component";
@@ -32,238 +33,261 @@ const List = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
 
-  // =========================
-  // FETCH DEPARTMENTS
-  // =========================
-
-  const fetchDepartments = async () => {
-    try {
-      const token = await getToken();
-
-      if (!token) return;
-
-      const response = await axios.get(
-        `${API_URL}/api/department`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setDepartments(response.data.departments || []);
-      }
-    } catch (error) {
-      console.log(
-        "FETCH DEPARTMENTS ERROR:",
-        error.response?.status,
-        error.response?.data || error.message
-      );
-    }
-  };
-
-  // =========================
-  // FETCH EMPLOYEES
-  // =========================
-
-  const fetchEmployees = async () => {
-    try {
-      setEmpLoading(true);
-
-      const token = await getToken();
-
-      if (!token) {
-        console.log("CLERK TOKEN NOT FOUND");
-        return;
-      }
-
-      const params = {
-        page,
-        limit,
-      };
-
-      if (search.trim()) {
-        params.search = search.trim();
-      }
-
-      if (roleFilter) {
-        params.role = roleFilter;
-      }
-
-      if (departmentFilter) {
-        params.department = departmentFilter;
-      }
-
-      const response = await axios.get(
-        `${API_URL}/api/employee`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          params,
-        }
-      );
-
-      if (response.data.success) {
-        const employeeData = response.data.employees || [];
-
-        const data = employeeData.map((emp, index) => ({
-          _id: emp._id,
-
-          userId: emp.userId,
-
-          sno: (page - 1) * limit + index + 1,
-
-          employeeId: emp.employeeId,
-
-          name: emp.name,
-
-          email: emp.email,
-
-          role: emp.role,
-
-          dep_name: emp.dep_name,
-
-          designation: emp.designation,
-
-          dob: emp.dob
-            ? new Date(emp.dob).toLocaleDateString("en-IN")
-            : "N/A",
-
-          salary: emp.salary,
-
-          profileImage: emp.profileImage,
-        }));
-
-        setEmployees(data);
-
-        setTotalRows(
-          response.data.pagination?.total || 0
-        );
-
-        setTotalPages(
-          response.data.pagination?.totalPages || 0
-        );
-      }
-    } catch (error) {
-      console.log(
-        "FETCH EMPLOYEES ERROR:",
-        error.response?.status,
-        error.response?.data || error.message
-      );
-
-      alert(
-        error.response?.data?.error ||
-          "Something went wrong while fetching employees"
-      );
-    } finally {
-      setEmpLoading(false);
-    }
-  };
-
-  // =========================
-  // LOAD DEPARTMENTS
-  // =========================
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    if (search.trim() !== debouncedSearch) {
+      return;
+    }
+
+    setPage(1);
+  }, [debouncedSearch]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchDepartments = async () => {
+      try {
+        const token = await getToken();
+
+        if (!token || cancelled) {
+          return;
+        }
+
+        const response = await axios.get(
+          `${API_URL}/api/department`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (
+          !cancelled &&
+          response.data.success
+        ) {
+          setDepartments(
+            response.data.departments || []
+          );
+        }
+      } catch (error) {
+        if (!cancelled) {
+          console.log(
+            "FETCH DEPARTMENTS ERROR:",
+            error.response?.status,
+            error.response?.data ||
+              error.message
+          );
+        }
+      }
+    };
+
     if (getToken) {
       fetchDepartments();
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [getToken]);
 
-  // =========================
-  // LOAD EMPLOYEES
-  // =========================
-
   useEffect(() => {
-    if (getToken) {
-      fetchEmployees();
+    if (!getToken) {
+      return;
     }
+
+    const controller =
+      new AbortController();
+
+    const fetchEmployees = async () => {
+      try {
+        setEmpLoading(true);
+
+        const token = await getToken();
+
+        if (!token) {
+          return;
+        }
+
+        const params = {
+          page,
+          limit,
+        };
+
+        if (debouncedSearch) {
+          params.search = debouncedSearch;
+        }
+
+        if (roleFilter) {
+          params.role = roleFilter;
+        }
+
+        if (departmentFilter) {
+          params.department =
+            departmentFilter;
+        }
+
+        const response = await axios.get(
+          `${API_URL}/api/employee`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            params,
+            signal: controller.signal,
+          }
+        );
+
+        if (
+          response.data.success
+        ) {
+          const employeeData =
+            response.data.employees || [];
+
+          const data = employeeData.map(
+            (emp, index) => ({
+              _id: emp._id,
+              userId: emp.userId,
+              sno:
+                (page - 1) * limit +
+                index +
+                1,
+              employeeId:
+                emp.employeeId,
+              name: emp.name,
+              email: emp.email,
+              role: emp.role,
+              dep_name: emp.dep_name,
+              designation:
+                emp.designation,
+              dob: emp.dob
+                ? new Date(
+                    emp.dob
+                  ).toLocaleDateString(
+                    "en-IN"
+                  )
+                : "N/A",
+              salary: emp.salary,
+              profileImage:
+                emp.profileImage,
+            })
+          );
+
+          setEmployees(data);
+
+          setTotalRows(
+            response.data.pagination
+              ?.total || 0
+          );
+
+          setTotalPages(
+            response.data.pagination
+              ?.totalPages || 0
+          );
+        }
+      } catch (error) {
+        if (
+          axios.isCancel(error) ||
+          error.code === "ERR_CANCELED"
+        ) {
+          return;
+        }
+
+        console.log(
+          "FETCH EMPLOYEES ERROR:",
+          error.response?.status,
+          error.response?.data ||
+            error.message
+        );
+
+        alert(
+          error.response?.data?.error ||
+            "Something went wrong while fetching employees"
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setEmpLoading(false);
+        }
+      }
+    };
+
+    fetchEmployees();
+
+    return () => {
+      controller.abort();
+    };
   }, [
     getToken,
     page,
     limit,
-    search,
+    debouncedSearch,
     roleFilter,
     departmentFilter,
   ]);
 
-  // =========================
-  // SEARCH
-  // =========================
-
   const handleSearch = (e) => {
     setSearch(e.target.value);
-    setPage(1);
   };
-
-  // =========================
-  // ROLE FILTER
-  // =========================
 
   const handleRoleChange = (e) => {
     setRoleFilter(e.target.value);
     setPage(1);
   };
 
-  // =========================
-  // DEPARTMENT FILTER
-  // =========================
-
   const handleDepartmentChange = (e) => {
-    setDepartmentFilter(e.target.value);
+    setDepartmentFilter(
+      e.target.value
+    );
     setPage(1);
   };
-
-  // =========================
-  // PAGINATION
-  // =========================
 
   const handlePageChange = (newPage) => {
     setPage(newPage);
   };
 
-  const handlePerRowsChange = (newLimit, newPage) => {
+  const handlePerRowsChange = (
+    newLimit,
+    newPage
+  ) => {
     setLimit(newLimit);
     setPage(newPage);
   };
 
-  // =========================
-  // AVAILABLE ROLES
-  // =========================
+  const availableRoles =
+    Object.keys(roleHierarchy).filter(
+      (role) => {
+        if (!user?.role) {
+          return false;
+        }
 
-  const availableRoles = Object.keys(roleHierarchy).filter(
-    (role) => {
-      if (!user?.role) return false;
+        const actorLevel =
+          roleHierarchy[user.role];
 
-      const actorLevel =
-        roleHierarchy[user.role];
+        const targetLevel =
+          roleHierarchy[role];
 
-      const targetLevel =
-        roleHierarchy[role];
-
-      return (
-        targetLevel !== undefined &&
-        actorLevel !== undefined &&
-        actorLevel >= targetLevel
-      );
-    }
-  );
-
-  // =========================
-  // ADD EMPLOYEE PERMISSION
-  // =========================
+        return (
+          targetLevel !== undefined &&
+          actorLevel !== undefined &&
+          actorLevel >= targetLevel
+        );
+      }
+    );
 
   const canAddEmployee =
     user &&
     ["admin", "manager", "hr", "tl"].includes(
       user.role
     );
-
-  // =========================
-  // DISPLAY ROLE
-  // =========================
 
   const displayRole =
     user?.role === "admin"
@@ -296,11 +320,6 @@ const List = () => {
           overflow-hidden
         "
       >
-
-        {/* =========================
-            HEADER
-        ========================= */}
-
         <div
           className="
             shrink-0
@@ -312,7 +331,6 @@ const List = () => {
           "
         >
           <div className="min-w-0">
-
             <h1
               className="
                 text-xl
@@ -388,15 +406,10 @@ const List = () => {
               <span className="text-base sm:text-lg leading-none">
                 +
               </span>
-
               Add Employee
             </Link>
           )}
         </div>
-
-        {/* =========================
-            FILTER BAR
-        ========================= */}
 
         <div
           className="
@@ -424,9 +437,6 @@ const List = () => {
               min-w-0
             "
           >
-
-            {/* SEARCH */}
-
             <div
               className="
                 relative
@@ -489,8 +499,6 @@ const List = () => {
               />
             </div>
 
-            {/* ROLE */}
-
             <div
               className="
                 min-w-0
@@ -525,19 +533,19 @@ const List = () => {
                   All Roles
                 </option>
 
-                {availableRoles.map((role) => (
-                  <option
-                    key={role}
-                    value={role}
-                  >
-                    {role.charAt(0).toUpperCase() +
-                      role.slice(1)}
-                  </option>
-                ))}
+                {availableRoles.map(
+                  (role) => (
+                    <option
+                      key={role}
+                      value={role}
+                    >
+                      {role.charAt(0).toUpperCase() +
+                        role.slice(1)}
+                    </option>
+                  )
+                )}
               </select>
             </div>
-
-            {/* DEPARTMENT */}
 
             <div
               className="
@@ -590,10 +598,6 @@ const List = () => {
           </div>
         </div>
 
-        {/* =========================
-            EMPLOYEE TABLE
-        ========================= */}
-
         <div
           className="
             flex-1
@@ -612,22 +616,11 @@ const List = () => {
           <DataTable
             columns={columns}
             data={employees}
-
             pagination
             paginationServer
-
-            paginationTotalRows={
-              totalRows
-            }
-
-            paginationDefaultPage={
-              page
-            }
-
-            paginationPerPage={
-              limit
-            }
-
+            paginationTotalRows={totalRows}
+            paginationDefaultPage={page}
+            paginationPerPage={limit}
             paginationRowsPerPageOptions={[
               5,
               10,
@@ -635,19 +628,11 @@ const List = () => {
               50,
               100,
             ]}
-
-            onChangePage={
-              handlePageChange
-            }
-
+            onChangePage={handlePageChange}
             onChangeRowsPerPage={
               handlePerRowsChange
             }
-
-            progressPending={
-              empLoading
-            }
-
+            progressPending={empLoading}
             progressComponent={
               <div
                 className="
@@ -660,7 +645,6 @@ const List = () => {
                 Loading employees...
               </div>
             }
-
             noDataComponent={
               <div
                 className="
@@ -673,17 +657,10 @@ const List = () => {
                 No employees found
               </div>
             }
-
             highlightOnHover
-
             responsive
-
             fixedHeader
-
-            fixedHeaderScrollHeight="
-              calc(100vh - 260px)
-            "
-
+            fixedHeaderScrollHeight="calc(100vh - 260px)"
             customStyles={{
               tableWrapper: {
                 style: {
@@ -692,7 +669,6 @@ const List = () => {
                   overflowX: "hidden",
                 },
               },
-
               table: {
                 style: {
                   width: "100%",
@@ -700,125 +676,85 @@ const List = () => {
                   tableLayout: "fixed",
                 },
               },
-
               headRow: {
                 style: {
                   minHeight: "40px",
                   height: "40px",
                   width: "100%",
-                  backgroundColor:
-                    "#f8fafc",
+                  backgroundColor: "#f8fafc",
                   borderBottom:
                     "1px solid #e5e7eb",
                 },
               },
-
               headCells: {
                 style: {
                   minWidth: "0",
                   maxWidth: "100%",
                   overflow: "hidden",
-                  textOverflow:
-                    "ellipsis",
-                  whiteSpace:
-                    "nowrap",
-
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
                   fontSize: "11px",
                   fontWeight: "700",
                   color: "#475569",
-
                   paddingLeft: "7px",
                   paddingRight: "7px",
                   paddingTop: "5px",
                   paddingBottom: "5px",
-
-                  textTransform:
-                    "uppercase",
-
-                  letterSpacing:
-                    "0.02em",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.02em",
                 },
               },
-
               rows: {
                 style: {
                   minHeight: "44px",
                   height: "44px",
                   width: "100%",
                   maxWidth: "100%",
-
                   fontSize: "12px",
                   color: "#334155",
-
                   borderBottom:
                     "1px solid #f1f5f9",
-
                   overflow: "hidden",
                 },
-
                 highlightOnHoverStyle: {
-                  backgroundColor:
-                    "#f0fdfa",
-
-                  transitionDuration:
-                    "0.15s",
-
+                  backgroundColor: "#f0fdfa",
+                  transitionDuration: "0.15s",
                   transitionProperty:
                     "background-color",
-
                   borderBottomColor:
                     "#ccfbf1",
-
-                  outlineStyle:
-                    "none",
+                  outlineStyle: "none",
                 },
               },
-
               cells: {
                 style: {
                   minWidth: "0",
                   maxWidth: "100%",
-
                   overflow: "hidden",
-
-                  textOverflow:
-                    "ellipsis",
-
-                  whiteSpace:
-                    "nowrap",
-
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
                   paddingLeft: "7px",
                   paddingRight: "7px",
                   paddingTop: "5px",
                   paddingBottom: "5px",
                 },
               },
-
               pagination: {
                 style: {
                   minHeight: "44px",
                   height: "44px",
-
                   width: "100%",
-
                   borderTop:
                     "1px solid #e5e7eb",
-
                   fontSize: "11px",
-
                   paddingLeft: "6px",
                   paddingRight: "6px",
-
                   overflow: "hidden",
                 },
               },
             }}
           />
         </div>
-
-        {/* =========================
-            FOOTER
-        ========================= */}
 
         {totalRows > 0 && (
           <div
@@ -845,3 +781,4 @@ const List = () => {
 };
 
 export default List;
+

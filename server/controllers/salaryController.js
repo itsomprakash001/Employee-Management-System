@@ -1,3 +1,4 @@
+
 import Salary from "../models/Salary.js";
 import Employee from "../models/Employee.js";
 import { canManageRole } from "../utils/roleHierarchy.js";
@@ -6,7 +7,11 @@ const canManageSalaryEmployee = async (req, employeeId) => {
   const employee = await Employee.findOne({
     _id: employeeId,
     companyId: req.user.companyId,
-  }).populate("userId");
+  })
+    .populate({
+      path: "userId",
+      select: "_id name role",
+    });
 
   if (!employee) {
     return {
@@ -38,9 +43,13 @@ const canManageSalaryEmployee = async (req, employeeId) => {
   }
 
   return {
-    allowed: canManageRole(req.user.role, targetRole),
+    allowed: canManageRole(
+      req.user.role,
+      targetRole
+    ),
     employee,
-    error: "You are not allowed to manage this employee's salary",
+    error:
+      "You are not allowed to manage this employee's salary",
   };
 };
 
@@ -70,7 +79,8 @@ export const addSalary = async (req, res) => {
     ) {
       return res.status(400).json({
         success: false,
-        error: "Basic salary, net salary and pay date are required",
+        error:
+          "Basic salary, net salary and pay date are required",
       });
     }
 
@@ -91,24 +101,33 @@ export const addSalary = async (req, res) => {
       });
     }
 
-    if (basicSalaryValue < 0 || allowancesValue < 0 || deductionsValue < 0 || netSalaryValue < 0) {
+    if (
+      basicSalaryValue < 0 ||
+      allowancesValue < 0 ||
+      deductionsValue < 0 ||
+      netSalaryValue < 0
+    ) {
       return res.status(400).json({
         success: false,
         error: "Salary values cannot be negative",
       });
     }
 
-    if (status && !["Paid", "Pending"].includes(status)) {
+    if (
+      status &&
+      !["Paid", "Pending"].includes(status)
+    ) {
       return res.status(400).json({
         success: false,
         error: "Invalid salary status",
       });
     }
 
-    const access = await canManageSalaryEmployee(
-      req,
-      employeeId
-    );
+    const access =
+      await canManageSalaryEmployee(
+        req,
+        employeeId
+      );
 
     if (!access.employee) {
       return res.status(404).json({
@@ -159,62 +178,79 @@ export const getSalaries = async (req, res) => {
     })
       .populate({
         path: "employeeId",
+        select:
+          "employeeId userId department",
         populate: [
           {
             path: "userId",
+            select: "_id name role",
           },
           {
             path: "department",
+            select: "dep_name",
           },
         ],
       })
-      .sort({ payDate: -1 });
+      .sort({ payDate: -1 })
+      .lean();
 
-    const accessibleSalaries = salaries.filter((salary) => {
+    const formatted = [];
+
+    for (const salary of salaries) {
       const employee = salary.employeeId;
       const targetUser = employee?.userId;
 
       if (!targetUser) {
-        return false;
+        continue;
       }
 
-      if (
+      const isSelf =
         targetUser._id.toString() ===
-        req.user._id.toString()
-      ) {
-        return true;
+        req.user._id.toString();
+
+      const canView =
+        isSelf ||
+        canManageRole(
+          req.user.role,
+          targetUser.role
+        );
+
+      if (!canView) {
+        continue;
       }
 
-      return canManageRole(
-        req.user.role,
-        targetUser.role
-      );
-    });
-
-    const formatted = accessibleSalaries.map((salary) => ({
-      _id: salary._id,
-      employeeId: salary.employeeId?.employeeId,
-      employeeName: salary.employeeId?.userId?.name || "N/A",
-      employeeRole: salary.employeeId?.userId?.role || "",
-      department:
-        salary.employeeId?.department?.dep_name ||
-        "Not Assigned",
-      basicSalary: salary.basicSalary,
-      allowances: salary.allowances,
-      deductions: salary.deductions,
-      netSalary: salary.netSalary,
-      payDate: salary.payDate
-        ? new Date(salary.payDate).toLocaleDateString("en-GB")
-        : "",
-      status: salary.status,
-    }));
+      formatted.push({
+        _id: salary._id,
+        employeeId: employee.employeeId,
+        employeeName:
+          targetUser.name || "N/A",
+        employeeRole:
+          targetUser.role || "",
+        department:
+          employee.department?.dep_name ||
+          "Not Assigned",
+        basicSalary: salary.basicSalary,
+        allowances: salary.allowances,
+        deductions: salary.deductions,
+        netSalary: salary.netSalary,
+        payDate: salary.payDate
+          ? new Date(
+              salary.payDate
+            ).toLocaleDateString("en-GB")
+          : "",
+        status: salary.status,
+      });
+    }
 
     return res.status(200).json({
       success: true,
       salaries: formatted,
     });
   } catch (error) {
-    console.log("GET SALARIES ERROR:", error);
+    console.log(
+      "GET SALARIES ERROR:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
@@ -223,24 +259,33 @@ export const getSalaries = async (req, res) => {
   }
 };
 
-export const getSalary = async (req, res) => {
+export const getSalary = async (
+  req,
+  res
+) => {
   try {
     const { id } = req.params;
 
     const salary = await Salary.findOne({
       _id: id,
       companyId: req.user.companyId,
-    }).populate({
-      path: "employeeId",
-      populate: [
-        {
-          path: "userId",
-        },
-        {
-          path: "department",
-        },
-      ],
-    });
+    })
+      .populate({
+        path: "employeeId",
+        select:
+          "employeeId userId department",
+        populate: [
+          {
+            path: "userId",
+            select: "_id name role",
+          },
+          {
+            path: "department",
+            select: "dep_name",
+          },
+        ],
+      })
+      .lean();
 
     if (!salary) {
       return res.status(404).json({
@@ -249,7 +294,8 @@ export const getSalary = async (req, res) => {
       });
     }
 
-    const targetUser = salary.employeeId?.userId;
+    const targetUser =
+      salary.employeeId?.userId;
 
     if (!targetUser) {
       return res.status(404).json({
@@ -264,12 +310,16 @@ export const getSalary = async (req, res) => {
 
     const canView =
       isSelf ||
-      canManageRole(req.user.role, targetUser.role);
+      canManageRole(
+        req.user.role,
+        targetUser.role
+      );
 
     if (!canView) {
       return res.status(403).json({
         success: false,
-        error: "You are not allowed to view this salary",
+        error:
+          "You are not allowed to view this salary",
       });
     }
 
@@ -278,7 +328,10 @@ export const getSalary = async (req, res) => {
       salary,
     });
   } catch (error) {
-    console.log("GET SALARY ERROR:", error);
+    console.log(
+      "GET SALARY ERROR:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
@@ -287,7 +340,10 @@ export const getSalary = async (req, res) => {
   }
 };
 
-export const updateSalary = async (req, res) => {
+export const updateSalary = async (
+  req,
+  res
+) => {
   try {
     const { id } = req.params;
 
@@ -296,8 +352,10 @@ export const updateSalary = async (req, res) => {
       companyId: req.user.companyId,
     }).populate({
       path: "employeeId",
+      select: "employeeId userId",
       populate: {
         path: "userId",
+        select: "_id name role",
       },
     });
 
@@ -308,7 +366,8 @@ export const updateSalary = async (req, res) => {
       });
     }
 
-    const targetUser = salary.employeeId?.userId;
+    const targetUser =
+      salary.employeeId?.userId;
 
     if (!targetUser) {
       return res.status(404).json({
@@ -323,7 +382,8 @@ export const updateSalary = async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        error: "You cannot update your own salary",
+        error:
+          "You cannot update your own salary",
       });
     }
 
@@ -335,14 +395,16 @@ export const updateSalary = async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        error: "You are not allowed to update this salary",
+        error:
+          "You are not allowed to update this salary",
       });
     }
 
     if (salary.status === "Paid") {
       return res.status(400).json({
         success: false,
-        error: "Salary is already paid. Cannot update.",
+        error:
+          "Salary is already paid. Cannot update.",
       });
     }
 
@@ -358,10 +420,14 @@ export const updateSalary = async (req, res) => {
     if (basicSalary !== undefined) {
       const value = Number(basicSalary);
 
-      if (!Number.isFinite(value) || value < 0) {
+      if (
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
         return res.status(400).json({
           success: false,
-          error: "Basic salary must be a valid non-negative number",
+          error:
+            "Basic salary must be a valid non-negative number",
         });
       }
 
@@ -371,10 +437,14 @@ export const updateSalary = async (req, res) => {
     if (allowances !== undefined) {
       const value = Number(allowances);
 
-      if (!Number.isFinite(value) || value < 0) {
+      if (
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
         return res.status(400).json({
           success: false,
-          error: "Allowances must be a valid non-negative number",
+          error:
+            "Allowances must be a valid non-negative number",
         });
       }
 
@@ -384,10 +454,14 @@ export const updateSalary = async (req, res) => {
     if (deductions !== undefined) {
       const value = Number(deductions);
 
-      if (!Number.isFinite(value) || value < 0) {
+      if (
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
         return res.status(400).json({
           success: false,
-          error: "Deductions must be a valid non-negative number",
+          error:
+            "Deductions must be a valid non-negative number",
         });
       }
 
@@ -397,10 +471,14 @@ export const updateSalary = async (req, res) => {
     if (netSalary !== undefined) {
       const value = Number(netSalary);
 
-      if (!Number.isFinite(value) || value < 0) {
+      if (
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
         return res.status(400).json({
           success: false,
-          error: "Net salary must be a valid non-negative number",
+          error:
+            "Net salary must be a valid non-negative number",
         });
       }
 
@@ -419,7 +497,11 @@ export const updateSalary = async (req, res) => {
     }
 
     if (status !== undefined) {
-      if (!["Paid", "Pending"].includes(status)) {
+      if (
+        !["Paid", "Pending"].includes(
+          status
+        )
+      ) {
         return res.status(400).json({
           success: false,
           error: "Invalid salary status",
@@ -434,19 +516,27 @@ export const updateSalary = async (req, res) => {
     return res.status(200).json({
       success: true,
       salary,
-      message: "Salary updated successfully",
+      message:
+        "Salary updated successfully",
     });
   } catch (error) {
-    console.log("UPDATE SALARY ERROR:", error);
+    console.log(
+      "UPDATE SALARY ERROR:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
-      error: "Update salary server error",
+      error:
+        "Update salary server error",
     });
   }
 };
 
-export const deleteSalary = async (req, res) => {
+export const deleteSalary = async (
+  req,
+  res
+) => {
   try {
     const { id } = req.params;
 
@@ -455,8 +545,10 @@ export const deleteSalary = async (req, res) => {
       companyId: req.user.companyId,
     }).populate({
       path: "employeeId",
+      select: "employeeId userId",
       populate: {
         path: "userId",
+        select: "_id name role",
       },
     });
 
@@ -467,7 +559,8 @@ export const deleteSalary = async (req, res) => {
       });
     }
 
-    const targetUser = salary.employeeId?.userId;
+    const targetUser =
+      salary.employeeId?.userId;
 
     if (!targetUser) {
       return res.status(404).json({
@@ -482,7 +575,8 @@ export const deleteSalary = async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        error: "You cannot delete your own salary",
+        error:
+          "You cannot delete your own salary",
       });
     }
 
@@ -494,7 +588,8 @@ export const deleteSalary = async (req, res) => {
     ) {
       return res.status(403).json({
         success: false,
-        error: "You are not allowed to delete this salary",
+        error:
+          "You are not allowed to delete this salary",
       });
     }
 
@@ -505,26 +600,40 @@ export const deleteSalary = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Salary deleted successfully",
+      message:
+        "Salary deleted successfully",
     });
   } catch (error) {
-    console.log("DELETE SALARY ERROR:", error);
+    console.log(
+      "DELETE SALARY ERROR:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
-      error: "Delete salary server error",
+      error:
+        "Delete salary server error",
     });
   }
 };
 
-export const getSalaryHistory = async (req, res) => {
+export const getSalaryHistory = async (
+  req,
+  res
+) => {
   try {
     const { id } = req.params;
 
-    const employee = await Employee.findOne({
-      _id: id,
-      companyId: req.user.companyId,
-    }).populate("userId");
+    const employee =
+      await Employee.findOne({
+        _id: id,
+        companyId: req.user.companyId,
+      })
+        .populate({
+          path: "userId",
+          select: "_id name role",
+        })
+        .lean();
 
     if (!employee) {
       return res.status(404).json({
@@ -538,7 +647,8 @@ export const getSalaryHistory = async (req, res) => {
     if (!targetUser) {
       return res.status(404).json({
         success: false,
-        error: "Employee user not found",
+        error:
+          "Employee user not found",
       });
     }
 
@@ -556,56 +666,82 @@ export const getSalaryHistory = async (req, res) => {
     if (!canView) {
       return res.status(403).json({
         success: false,
-        error: "You are not allowed to view this salary history",
+        error:
+          "You are not allowed to view this salary history",
       });
     }
 
-    const salaries = await Salary.find({
-      employeeId: employee._id,
-      companyId: req.user.companyId,
-    })
-      .populate({
-        path: "employeeId",
-        populate: [
-          {
-            path: "userId",
-          },
-          {
-            path: "department",
-          },
-        ],
+    const salaries =
+      await Salary.find({
+        employeeId: employee._id,
+        companyId: req.user.companyId,
       })
-      .sort({
-        payDate: -1,
-      });
+        .populate({
+          path: "employeeId",
+          select:
+            "employeeId userId department",
+          populate: [
+            {
+              path: "userId",
+              select: "_id name role",
+            },
+            {
+              path: "department",
+              select: "dep_name",
+            },
+          ],
+        })
+        .sort({
+          payDate: -1,
+        })
+        .lean();
 
-    const formatted = salaries.map((salary) => ({
-      _id: salary._id,
-      employeeId: salary.employeeId?._id,
-      employeeCode: salary.employeeId?.employeeId,
-      employeeName:
-        salary.employeeId?.userId?.name || "N/A",
-      employeeRole:
-        salary.employeeId?.userId?.role || "",
-      department:
-        salary.employeeId?.department?.dep_name ||
-        "Not Assigned",
-      basicSalary: salary.basicSalary,
-      allowances: salary.allowances,
-      deductions: salary.deductions,
-      netSalary: salary.netSalary,
-      payDate: salary.payDate
-        ? new Date(salary.payDate).toLocaleDateString("en-GB")
-        : "",
-      status: salary.status,
-    }));
+    const formatted = salaries.map(
+      (salary) => ({
+        _id: salary._id,
+        employeeId:
+          salary.employeeId?._id,
+        employeeCode:
+          salary.employeeId?.employeeId,
+        employeeName:
+          salary.employeeId?.userId?.name ||
+          "N/A",
+        employeeRole:
+          salary.employeeId?.userId?.role ||
+          "",
+        department:
+          salary.employeeId?.department
+            ?.dep_name ||
+          "Not Assigned",
+        basicSalary:
+          salary.basicSalary,
+        allowances:
+          salary.allowances,
+        deductions:
+          salary.deductions,
+        netSalary:
+          salary.netSalary,
+        payDate: salary.payDate
+          ? new Date(
+              salary.payDate
+            ).toLocaleDateString(
+              "en-GB"
+            )
+          : "",
+        status:
+          salary.status,
+      })
+    );
 
     return res.status(200).json({
       success: true,
       salaries: formatted,
     });
   } catch (error) {
-    console.log("GET SALARY HISTORY ERROR:", error);
+    console.log(
+      "GET SALARY HISTORY ERROR:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
@@ -614,12 +750,16 @@ export const getSalaryHistory = async (req, res) => {
   }
 };
 
-export const getMySalary = async (req, res) => {
+export const getMySalary = async (
+  req,
+  res
+) => {
   try {
-    const employee = await Employee.findOne({
-      userId: req.user._id,
-      companyId: req.user.companyId,
-    });
+    const employee =
+      await Employee.findOne({
+        userId: req.user._id,
+        companyId: req.user.companyId,
+      }).lean();
 
     if (!employee) {
       return res.status(404).json({
@@ -628,31 +768,40 @@ export const getMySalary = async (req, res) => {
       });
     }
 
-    const salaries = await Salary.find({
-      employeeId: employee._id,
-      companyId: req.user.companyId,
-    })
-      .populate({
-        path: "employeeId",
-        populate: [
-          {
-            path: "userId",
-          },
-          {
-            path: "department",
-          },
-        ],
+    const salaries =
+      await Salary.find({
+        employeeId: employee._id,
+        companyId: req.user.companyId,
       })
-      .sort({
-        payDate: -1,
-      });
+        .populate({
+          path: "employeeId",
+          select:
+            "employeeId userId department",
+          populate: [
+            {
+              path: "userId",
+              select: "_id name role",
+            },
+            {
+              path: "department",
+              select: "dep_name",
+            },
+          ],
+        })
+        .sort({
+          payDate: -1,
+        })
+        .lean();
 
     return res.status(200).json({
       success: true,
       salaries,
     });
   } catch (error) {
-    console.log("GET MY SALARY ERROR:", error);
+    console.log(
+      "GET MY SALARY ERROR:",
+      error
+    );
 
     return res.status(500).json({
       success: false,
@@ -660,3 +809,4 @@ export const getMySalary = async (req, res) => {
     });
   }
 };
+
