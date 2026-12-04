@@ -20,6 +20,12 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const app = express();
 
+if (!process.env.GEMINI_API_KEY) {
+  console.error("WARNING: GEMINI_API_KEY is missing!");
+} else {
+  console.log("Gemini API key loaded successfully.");
+}
+
 app.use(cors());
 app.use(express.json());
 app.use(clerkMiddleware());
