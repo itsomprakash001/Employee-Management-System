@@ -1,5 +1,7 @@
+
 import React from "react";
 import { NavLink } from "react-router-dom";
+
 import {
   FaBuilding,
   FaUsers,
@@ -8,7 +10,9 @@ import {
   FaMoneyBillWave,
   FaCogs,
   FaPlus,
+  FaRobot,
 } from "react-icons/fa";
+
 import { useAuth } from "../../context/useAuth";
 
 const AdminSidebar = () => {
@@ -26,18 +30,17 @@ const AdminSidebar = () => {
   return (
     <div className="fixed left-0 top-0 w-64 h-screen bg-gray-800 text-white border-r border-gray-300">
 
-
+      {/* Sidebar Header */}
       <div className="h-16 bg-teal-500 flex items-center justify-center">
         <h3 className="text-xl font-bold text-center px-2">
           Employee Management System
         </h3>
       </div>
 
-
+      {/* Sidebar Menu */}
       <div className="mt-4 px-3 space-y-2">
 
-        
-
+        {/* Dashboard */}
         <NavLink
           to="/admin-dashboard"
           end
@@ -47,6 +50,16 @@ const AdminSidebar = () => {
           <span>Dashboard</span>
         </NavLink>
 
+        {/* AI Assistant */}
+        <NavLink
+          to="/admin-dashboard/ai-assistant"
+          className={menuClass}
+        >
+          <FaRobot />
+          <span>AI Assistant</span>
+        </NavLink>
+
+        {/* Employees */}
         {["admin", "manager", "hr", "tl"].includes(role) && (
           <NavLink
             to="/admin-dashboard/employees"
@@ -57,7 +70,7 @@ const AdminSidebar = () => {
           </NavLink>
         )}
 
-
+        {/* Departments */}
         {["admin", "manager", "hr", "tl"].includes(role) && (
           <NavLink
             to="/admin-dashboard/departments"
@@ -68,7 +81,7 @@ const AdminSidebar = () => {
           </NavLink>
         )}
 
-
+        {/* Add Department */}
         {["admin", "manager"].includes(role) && (
           <NavLink
             to="/admin-dashboard/add-department"
@@ -79,7 +92,7 @@ const AdminSidebar = () => {
           </NavLink>
         )}
 
-
+        {/* Apply Leave */}
         {["manager", "hr", "tl"].includes(role) && (
           <NavLink
             to="/admin-dashboard/apply-leave"
@@ -90,7 +103,7 @@ const AdminSidebar = () => {
           </NavLink>
         )}
 
-
+        {/* Leave */}
         {["admin", "manager", "hr", "tl"].includes(role) && (
           <NavLink
             to="/admin-dashboard/leave"
@@ -101,7 +114,7 @@ const AdminSidebar = () => {
           </NavLink>
         )}
 
-
+        {/* Salary */}
         {["admin", "manager", "hr", "tl"].includes(role) && (
           <NavLink
             to="/admin-dashboard/salary"
@@ -112,7 +125,7 @@ const AdminSidebar = () => {
           </NavLink>
         )}
 
-
+        {/* Settings */}
         <NavLink
           to="/admin-dashboard/settings"
           className={menuClass}

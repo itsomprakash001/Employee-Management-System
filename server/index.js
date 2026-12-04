@@ -1,4 +1,5 @@
 
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -11,28 +12,20 @@ import employeeRouter from "./routes/employee.js";
 import salaryRouter from "./routes/salary.js";
 import leaveRoutes from "./routes/leaveRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
 
 import connectToDatabase from "./db/db.js";
 
-const dbUrl = process.env.ATLASDB_URL;
-
-dns.setServers([
-  "1.1.1.1",
-  "8.8.8.8",
-]);
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const app = express();
 
-// Clerk middleware
-app.use(clerkMiddleware());
-
 app.use(cors());
 app.use(express.json());
+app.use(clerkMiddleware());
 
-// Static folder
 app.use("/uploads", express.static("public/uploads"));
 
-// Routes
 app.use("/api/auth", authRouter);
 app.use("/api/department", departmentRouter);
 app.use("/api/employee", employeeRouter);
@@ -40,10 +33,18 @@ app.use("/api/salary", salaryRouter);
 app.use("/api/leave", leaveRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
-// Database
+app.use("/api/ai", aiRoutes);
+
+// Temporary AI route test
+app.get("/api/ai/test", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "AI API route is working!",
+  });
+});
+
 connectToDatabase();
 
-// Server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

@@ -1,3 +1,4 @@
+
 import {
   BrowserRouter,
   Routes,
@@ -29,10 +30,6 @@ import Edit from "./components/employee/Edit";
 // Leave
 import LeaveList from "./components/leave/LeaveList";
 import EmployeeLeave from "./components/leave/EmployeeLeave";
-
-// IMPORTANT:
-// Same ApplyLeave component is used by management
-// and normal employees.
 import ApplyLeave from "./components/EmployeeDashboard/ApplyLeave";
 
 // Salary
@@ -52,32 +49,27 @@ import MyLeaves from "./components/EmployeeDashboard/MyLeaves";
 import EditLeave from "./components/EmployeeDashboard/EditLeave";
 import Setting from "./components/EmployeeDashboard/Setting";
 
+// AI Assistant
+import AIAssistant from "./components/ai/AIAssistant";
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
 
-       
-
+        {/* Default Route */}
         <Route
           path="/"
-          element={
-            <Navigate
-              to="/login"
-              replace
-            />
-          }
+          element={<Navigate to="/login" replace />}
         />
 
-        
-
+        {/* Login */}
         <Route
           path="/login/*"
           element={<Login />}
         />
 
-        
-
+        {/* Unauthorized Page */}
         <Route
           path="/unauthorized"
           element={
@@ -93,18 +85,8 @@ function App() {
                 </p>
 
                 <button
-                  onClick={() =>
-                    window.history.back()
-                  }
-                  className="
-                    mt-5
-                    px-4
-                    py-2
-                    bg-blue-600
-                    text-white
-                    rounded
-                    hover:bg-blue-700
-                  "
+                  onClick={() => window.history.back()}
+                  className="mt-5 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                 >
                   Go Back
                 </button>
@@ -114,7 +96,9 @@ function App() {
           }
         />
 
-        
+        {/* ================================= */}
+        {/* ADMIN DASHBOARD */}
+        {/* ================================= */}
 
         <Route
           path="/admin-dashboard"
@@ -135,14 +119,18 @@ function App() {
         >
 
           {/* Dashboard */}
-
           <Route
             index
             element={<AdminSummary />}
           />
 
-          
+          {/* AI Assistant - Admin */}
+          <Route
+            path="ai-assistant"
+            element={<AIAssistant />}
+          />
 
+          {/* Department */}
           <Route
             path="departments"
             element={<DepartmentList />}
@@ -158,8 +146,7 @@ function App() {
             element={<EditDepartment />}
           />
 
-          
-
+          {/* Employee */}
           <Route
             path="employees"
             element={<List />}
@@ -180,8 +167,7 @@ function App() {
             element={<Edit />}
           />
 
-          
-
+          {/* Salary */}
           <Route
             path="salary"
             element={<SalaryList />}
@@ -202,7 +188,7 @@ function App() {
             element={<SalaryHistory />}
           />
 
-          
+          {/* Leave */}
           <Route
             path="leave"
             element={<LeaveList />}
@@ -213,15 +199,12 @@ function App() {
             element={<EmployeeLeave />}
           />
 
-          
-
           <Route
             path="apply-leave"
             element={<ApplyLeave />}
           />
 
-          
-
+          {/* Admin Settings */}
           <Route
             path="settings"
             element={<Settings />}
@@ -229,7 +212,9 @@ function App() {
 
         </Route>
 
-        
+        {/* ================================= */}
+        {/* EMPLOYEE DASHBOARD */}
+        {/* ================================= */}
 
         <Route
           path="/employee-dashboard"
@@ -247,49 +232,48 @@ function App() {
         >
 
           {/* Dashboard */}
-
           <Route
             index
             element={<EmployeeSummary />}
           />
 
-          {/* Profile */}
+          {/* AI Assistant - Employee */}
+          <Route
+            path="ai-assistant"
+            element={<AIAssistant />}
+          />
 
+          {/* Profile */}
           <Route
             path="profile"
             element={<Profile />}
           />
 
           {/* Salary */}
-
           <Route
             path="salary"
             element={<MySalary />}
           />
 
           {/* Apply Leave */}
-
           <Route
             path="apply-leave"
             element={<ApplyLeave />}
           />
 
           {/* My Leaves */}
-
           <Route
             path="my-leaves"
             element={<MyLeaves />}
           />
 
           {/* Edit Leave */}
-
           <Route
             path="edit-leave/:id"
             element={<EditLeave />}
           />
 
-          {/* Settings */}
-
+          {/* Employee Settings */}
           <Route
             path="settings"
             element={<Setting />}
