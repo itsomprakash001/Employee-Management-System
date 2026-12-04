@@ -197,7 +197,7 @@ const askAI = async (req, res) => {
 
     // 9. Ask OpenAI
     const response = await openai.responses.create({
-      model: process.env.OPENAI_MODEL || "gpt-5.5",
+      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
 
       instructions: `
         You are an AI HR Assistant for an Employee Management System.
