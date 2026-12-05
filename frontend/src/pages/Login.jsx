@@ -1,4 +1,4 @@
-  import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -584,23 +584,34 @@ const Login = () => {
 
                 <Show when="signed-out">
 
-                  <SignIn
-                    routing="path"
-                    path="/login"
-                    appearance={{
-                      elements: {
-                        rootBox: "w-full",
-                        cardBox:
-                          "w-full shadow-none",
-                        card:
-                          "w-full shadow-none p-0",
-                        formFieldInput:
-                          "w-full",
-                        formButtonPrimary:
-                          "bg-teal-600 hover:bg-teal-700",
-                      },
+                  <div
+                    onClickCapture={() => {
+                      // Mark this browser tab as active when the user
+                      // starts signing in through Clerk.
+                      sessionStorage.setItem(
+                        "ems_tab_session",
+                        "active"
+                      );
                     }}
-                  />
+                  >
+                    <SignIn
+                      routing="path"
+                      path="/login"
+                      appearance={{
+                        elements: {
+                          rootBox: "w-full",
+                          cardBox:
+                            "w-full shadow-none",
+                          card:
+                            "w-full shadow-none p-0",
+                          formFieldInput:
+                            "w-full",
+                          formButtonPrimary:
+                            "bg-teal-600 hover:bg-teal-700",
+                        },
+                      }}
+                    />
+                  </div>
 
                 </Show>
 
@@ -1255,4 +1266,4 @@ const Login = () => {
   );
 };
 
-export default Login;                        
+export default Login;                                               

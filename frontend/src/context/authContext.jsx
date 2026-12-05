@@ -16,7 +16,6 @@ import API_URL from "../api";
 export const userContext = createContext();
 
 const INACTIVITY_TIMEOUT = 5 * 60 * 1000;
-
 const TAB_SESSION_KEY = "ems_tab_session";
 
 const AuthContext = ({ children }) => {
@@ -35,9 +34,7 @@ const AuthContext = ({ children }) => {
     let cancelled = false;
 
     const verifyUser = async () => {
-      if (!isLoaded) {
-        return;
-      }
+      if (!isLoaded) return;
 
       const registrationInProgress =
         sessionStorage.getItem(
@@ -45,10 +42,7 @@ const AuthContext = ({ children }) => {
         ) === "true";
 
       if (registrationInProgress) {
-        if (!cancelled) {
-          setLoading(false);
-        }
-
+        if (!cancelled) setLoading(false);
         return;
       }
 
@@ -57,16 +51,27 @@ const AuthContext = ({ children }) => {
           setUser(null);
           setLoading(false);
         }
+        return;
+      }
 
+      const tabSessionActive =
+        sessionStorage.getItem(TAB_SESSION_KEY) === "active";
+
+      if (!tabSessionActive) {
+        try {
+          await signOut();
+        } catch (error) {
+          console.log("AUTO LOGOUT ERROR:", error);
+        }
+
+        if (!cancelled) {
+          setUser(null);
+          setLoading(false);
+        }
         return;
       }
 
       try {
-        sessionStorage.setItem(
-          TAB_SESSION_KEY,
-          "active"
-        );
-
         const token = await getToken();
 
         if (!token) {
@@ -74,7 +79,6 @@ const AuthContext = ({ children }) => {
             setUser(null);
             setLoading(false);
           }
-
           return;
         }
 
@@ -87,18 +91,14 @@ const AuthContext = ({ children }) => {
           }
         );
 
-        if (
-          !cancelled &&
-          response.data.success
-        ) {
+        if (!cancelled && response.data.success) {
           setUser(response.data.user);
         }
       } catch (error) {
         console.log(
           "VERIFY USER ERROR:",
           error.response?.status,
-          error.response?.data ||
-            error.message
+          error.response?.data || error.message
         );
 
         if (!cancelled) {
@@ -116,50 +116,37 @@ const AuthContext = ({ children }) => {
     return () => {
       cancelled = true;
     };
-  }, [
-    isLoaded,
-    isSignedIn,
-    getToken,
-  ]);
+  }, [isLoaded, isSignedIn, getToken, signOut]);
 
+  
   const login = (userData) => {
-    sessionStorage.setItem(
-      TAB_SESSION_KEY,
-      "active"
-    );
+    sessionStorage.setItem(TAB_SESSION_KEY, "active");
 
     setUser(userData);
     setLoading(false);
   };
 
+  
   const logout = async () => {
     try {
       sessionStorage.removeItem(
         "ems_registration_in_progress"
       );
 
-      sessionStorage.removeItem(
-        TAB_SESSION_KEY
-      );
+      sessionStorage.removeItem(TAB_SESSION_KEY);
 
       await signOut();
 
       setUser(null);
       setLoading(false);
     } catch (error) {
-      console.log(
-        "LOGOUT ERROR:",
-        error
-      );
+      console.log("LOGOUT ERROR:", error);
     }
   };
 
+  
   useEffect(() => {
-    if (
-      !isLoaded ||
-      !isSignedIn ||
-      !user
-    ) {
+    if (!isLoaded || !isSignedIn || !user) {
       return;
     }
 
@@ -183,10 +170,7 @@ const AuthContext = ({ children }) => {
     ];
 
     activityEvents.forEach((event) => {
-      window.addEventListener(
-        event,
-        resetInactivityTimer
-      );
+      window.addEventListener(event, resetInactivityTimer);
     });
 
     resetInactivityTimer();
@@ -195,17 +179,10 @@ const AuthContext = ({ children }) => {
       clearTimeout(inactivityTimer);
 
       activityEvents.forEach((event) => {
-        window.removeEventListener(
-          event,
-          resetInactivityTimer
-        );
+        window.removeEventListener(event, resetInactivityTimer);
       });
     };
-  }, [
-    isLoaded,
-    isSignedIn,
-    user,
-  ]);
+  }, [isLoaded, isSignedIn, user]);
 
   return (
     <userContext.Provider
@@ -223,4 +200,5 @@ const AuthContext = ({ children }) => {
 };
 
 export default AuthContext;
+
 
