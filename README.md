@@ -1,114 +1,153 @@
-# Employee Management System (EMS)
+# 🚀 Employee Management System (EMS)
 
-A full-stack **Employee Management System** built with **React, Vite, Node.js, Express, MongoDB Atlas, Clerk, and Cloudinary**.
+A modern, full-stack **Employee Management System (EMS)** built with React, Vite, Node.js, Express, MongoDB Atlas, Clerk, Cloudinary, and Google Gemini AI.
 
-EMS allows companies to manage employees, departments, salaries, leaves, profiles, and authentication through a secure role-based system.
+EMS is designed to simplify company workforce management through a secure, role-based platform. It enables organizations to manage employees, departments, salaries, leave requests, profiles, and authentication with company-level data isolation.
 
 ---
 
-## 🚀 Features
+## ✨ Key Features
 
-### 🔐 Authentication
+- 🔐 Secure authentication and authorization
+- 🏢 Multi-company management
+- 👥 Role-based access control (RBAC)
+- 👨‍💼 Employee management
+- 🏬 Department management
+- 💰 Salary management
+- 📝 Leave management and approval workflows
+- 📊 Role-specific dashboards
+- ☁️ Cloudinary profile image storage
+- 🤖 Google Gemini AI assistant integration
+- 🛡️ Company-level data isolation
+- 🌐 Production deployment support
 
-* Clerk-based authentication
-* Company account registration
-* Email verification
-* Secure login/logout
-* JWT-based backend authentication
-* Protected frontend routes
-* Protected backend APIs
+---
 
-### 🏢 Company Management
+## 🔐 Authentication & Authorization
 
-* Create a company during registration
-* Company name must be unique
-* First registered user becomes the company head
-* Company head uses the `admin` role
-* Employees are isolated by `companyId`
-* Users can only access data belonging to their company
+EMS uses **Clerk** for authentication and provides additional backend security.
 
-### 👥 Role-Based Access Control
+### Authentication Features
 
-EMS supports the following roles:
+- Clerk-based authentication
+- Company account registration
+- Email verification
+- Secure login and logout
+- JWT-based backend authentication
+- Protected frontend routes
+- Protected backend APIs
+- Authenticated API requests
 
-| Role                 | Level |
-| -------------------- | ----: |
-| Admin / Company Head |     5 |
-| Manager              |     4 |
-| HR                   |     3 |
-| Team Lead (TL)       |     2 |
-| Employee             |     1 |
+The backend validates authenticated users before allowing access to protected resources.
 
-Permissions are enforced on the **backend**, not only through the React UI.
+---
 
-#### Admin / Company Head
+## 🏢 Company Management
 
-* Manage company employees
-* Manage departments
-* Manage salaries
-* View and manage leaves
-* Manage lower-level users
-* Access company-wide dashboard
+EMS supports company-based employee management.
 
-#### Manager
+### Features
 
-* Manage employees according to role hierarchy
-* Manage departments
-* Manage salaries
-* Manage eligible employee leaves
-* Access management dashboard
+- Create a company during registration
+- Unique company name validation
+- First registered user becomes the company head
+- Company head is assigned the `admin` role
+- Employees are associated with a specific `companyId`
+- Company-specific resource management
+- Secure separation of company data
 
-#### HR
+Each company operates independently.
 
-* Manage eligible employees
-* Add employees subject to the HR employee limit
-* Manage eligible employee information
-* Access management dashboard
+---
 
-#### Team Lead
+## 👥 Role-Based Access Control (RBAC)
 
-* Manage eligible employees
-* Approve/reject eligible employee leaves
-* Access management dashboard
+EMS implements a hierarchical permission system.
 
-#### Employee
+### User Roles
 
-* View personal profile
-* View salary information
-* Apply for leave
-* View own leaves
-* Edit eligible pending leave requests
-* Manage personal settings
+| Role | Level |
+|---|---:|
+| Admin / Company Head | 5 |
+| Manager | 4 |
+| HR | 3 |
+| Team Lead (TL) | 2 |
+| Employee | 1 |
+
+Permissions are enforced on the **backend**, not just through frontend UI restrictions.
+
+### Role Permissions
+
+#### 👑 Admin / Company Head
+- Manage company employees
+- Manage departments
+- Manage salaries
+- View and manage leave requests
+- Manage lower-level users
+- Access company-wide dashboard
+
+#### 💼 Manager
+- Manage employees according to role hierarchy
+- Manage departments
+- Manage salaries
+- Manage eligible employee leaves
+- Access management dashboard
+
+#### 🧑‍💻 HR
+- Manage eligible employees
+- Add employees subject to HR employee limits
+- Manage eligible employee information
+- Access management dashboard
+
+#### 👨‍🏫 Team Lead
+- Manage eligible employees
+- Approve or reject eligible employee leave requests
+- Access management dashboard
+
+#### 👤 Employee
+- View personal profile
+- View salary information
+- Apply for leave
+- View personal leave requests
+- Edit eligible pending leave requests
+- Manage personal settings
 
 ---
 
 ## 🛡️ Role Hierarchy
 
-The backend uses a role hierarchy to control management permissions.
+The backend uses role levels to determine management permissions.
 
 ```text
 Admin
-  ↓
+  │
+  ▼
 Manager
-  ↓
+  │
+  ▼
 HR
-  ↓
-TL
-  ↓
+  │
+  ▼
+Team Lead
+  │
+  ▼
 Employee
 ```
 
-A higher-level user can manage users below their role level.
+### Permission Rules
 
-Users cannot manage users at the same level or above them.
+- Higher-level users can manage eligible lower-level users.
+- Users cannot manage users at the same level.
+- Users cannot manage users above their role level.
+- Backend middleware validates permissions before executing protected operations.
 
 ---
 
-## 🏢 Company Data Isolation
+## 🏢 Multi-Company Data Isolation
 
-Every major company-related resource contains a `companyId`.
+EMS uses `companyId` to isolate company-related resources.
 
-Examples:
+### Company-Specific Models
 
 ```text
 User
@@ -118,44 +157,48 @@ Salary
 Leave
 ```
 
-This prevents users from one company accessing another company's data.
+Every major company-related resource is associated with its respective company.
 
-For example:
+### Example
 
 ```text
 Company A
 ├── Admin
 ├── Manager
 ├── HR
+├── Team Lead
 └── Employees
 
 Company B
 ├── Admin
 ├── Manager
 ├── HR
+├── Team Lead
 └── Employees
 ```
 
-The Company A admin cannot access Company B employees.
+**Security:** Company A administrators cannot access Company B employees or other company-specific resources.
 
 ---
 
 ## 👨‍💼 Employee Management
 
-The system supports:
+EMS provides employee information management functionality.
 
-* Add employees
-* View employee details
-* Edit employee details
-* Employee profile
-* Profile image
-* Department assignment
-* Designation
-* Gender
-* Marital status
-* Date of birth
-* Salary information
-* Employee ID
+### Features
+
+- Add employees
+- View employee details
+- Edit employee information
+- Employee profile management
+- Profile image upload
+- Department assignment
+- Designation management
+- Gender information
+- Marital status
+- Date of birth
+- Employee ID
+- Salary information
 
 Employee profile images are stored using **Cloudinary**.
 
@@ -163,16 +206,17 @@ Employee profile images are stored using **Cloudinary**.
 
 ## 🏬 Department Management
 
-Departments are company-specific.
+Departments are managed independently for each company.
 
-Features include:
+### Features
 
-* Create department
-* Edit department
-* Delete department
-* View departments
-* Department description
-* Duplicate department names are prevented within the same company
+- Create departments
+- View departments
+- Edit departments
+- Delete departments
+- Department descriptions
+- Company-specific department management
+- Duplicate department name prevention within the same company
 
 Only authorized management roles can manage departments.
 
@@ -180,83 +224,102 @@ Only authorized management roles can manage departments.
 
 ## 💰 Salary Management
 
-EMS provides salary management functionality including:
+EMS provides salary management functionality for employee compensation records.
 
-* Add salary
-* Edit salary
-* View salary
-* Salary history
-* Basic salary
-* Allowances
-* Deductions
-* Net salary
-* Payment date
-* Payment status
+### Features
 
-Salary records are associated with both:
+- Add salary records
+- Edit salary information
+- View salary details
+- Maintain salary history
+- Basic salary
+- Allowances
+- Deductions
+- Net salary
+- Payment date
+- Payment status
+
+### Salary Relationships
+
+Salary records are associated with:
 
 ```text
 Employee
+   │
+   ▼
 Company
 ```
 
-This maintains company-level data isolation.
+This ensures salary information remains associated with the correct employee and company.
 
 ---
 
 ## 📝 Leave Management
 
-Employees can apply for different types of leave:
+Employees can submit leave requests through the system.
 
-* Casual Leave
-* Sick Leave
-* Annual Leave
-* Emergency Leave
+### Supported Leave Types
+
+- Casual Leave
+- Sick Leave
+- Annual Leave
+- Emergency Leave
+
+### Leave Information
 
 Each leave request contains:
 
-* Leave type
-* From date
-* To date
-* Total days
-* Reason
-* Status
+- Leave type
+- Start date
+- End date
+- Total leave days
+- Reason
+- Approval status
 
-Leave statuses:
+### Leave Statuses
 
-```text
-Pending
-Approved
-Rejected
-```
+| Status | Description |
+|---|---|
+| Pending | Waiting for approval |
+| Approved | Leave request approved |
+| Rejected | Leave request rejected |
 
 ### Leave Approval Hierarchy
 
 Leave approval follows the role hierarchy.
 
 ```text
-Admin → Manager
-Admin → HR
-Admin → TL
-Admin → Employee
+Admin
+ ├── Manager
+ ├── HR
+ ├── Team Lead
+ └── Employee
 
-Manager → HR
-Manager → TL
-Manager → Employee
+Manager
+ ├── HR
+ ├── Team Lead
+ └── Employee
 
-HR → TL
-HR → Employee
+HR
+ ├── Team Lead
+ └── Employee
 
-TL → Employee
+Team Lead
+ └── Employee
 ```
 
-A user cannot approve or reject their own leave.
+### Leave Approval Rules
 
-The company head (`admin`) cannot apply for leave.
+- Users can approve or reject only eligible employees' leave requests.
+- Users cannot approve or reject their own leave requests.
+- The company head (`admin`) cannot apply for leave.
+- Leave approval permissions are validated on the backend.
 
 ---
 
 ## 📊 Dashboards
+
+EMS provides separate dashboards based on user roles.
 
 ### Management Dashboard
 
@@ -266,10 +329,10 @@ Available to:
 Admin
 Manager
 HR
-TL
+Team Lead
 ```
 
-The management dashboard provides access to company management features according to the user's role.
+Provides access to company management functionality according to the authenticated user's permissions.
 
 ### Employee Dashboard
 
@@ -279,38 +342,73 @@ Available to:
 Employee
 ```
 
-Employees can access:
+Employee dashboard features:
 
-* Dashboard
-* Profile
-* Salary
-* Apply Leave
-* My Leaves
-* Leave editing
-* Settings
+- Dashboard overview
+- Personal profile
+- Salary information
+- Apply for leave
+- My leave requests
+- Edit eligible pending leave requests
+- Personal settings
 
 ---
 
-## ☁️ Cloudinary
+## 🤖 Google Gemini AI Assistant
 
-Employee profile images are uploaded to Cloudinary.
+EMS includes **Google Gemini AI** as an AI assistant integration.
 
-The application stores:
+The integration provides AI-powered assistance through Google's Gemini models.
+
+### AI Capabilities
+
+- AI-powered conversational assistance
+- Intelligent response generation
+- AI integration using the Gemini API
+
+### AI Technology
+
+| Technology | Purpose |
+|---|---|
+| Google Gemini AI | AI-powered assistant |
+| Gemini API | Communication with Gemini models |
+
+### Environment Configuration
+
+Add the Gemini API key to the backend environment file:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+**Security considerations:**
+
+- Keep the Gemini API key on the backend.
+- Never expose the API key through frontend environment variables.
+- Never commit API keys or private credentials to GitHub.
+
+---
+
+## ☁️ Cloudinary Integration
+
+EMS uses **Cloudinary** for employee profile image storage and management.
+
+### Stored Information
 
 ```text
 profileImage
 profileImagePublicId
 ```
 
-The Cloudinary public ID allows uploaded images to be managed or removed when required.
+The Cloudinary public ID helps manage uploaded images and remove them when required.
 
 ---
 
-## 🗄️ Database
+## 🗄️ Database Architecture
 
-EMS uses **MongoDB Atlas**.
+EMS uses **MongoDB Atlas** as its cloud database.
 
-Main database models include:
+### Main Database Models
 
 ```text
 User
@@ -321,19 +419,25 @@ Salary
 Leave
 ```
 
-Relationships are maintained using MongoDB ObjectIds.
+MongoDB ObjectIds maintain relationships between different database models.
 
-Example:
+### Database Relationship Overview
 
 ```text
 Company
    │
    ├── Users
+   │
    ├── Employees
+   │
    ├── Departments
+   │
    ├── Salaries
+   │
    └── Leaves
 ```
+
+Company-specific records are associated with their respective company.
 
 ---
 
@@ -341,32 +445,46 @@ Company
 
 ### Frontend
 
-* React
-* Vite
-* React Router
-* Axios
-* Tailwind CSS
-* Clerk React
+- React
+- Vite
+- React Router
+- Axios
+- Tailwind CSS
+- Clerk React
 
 ### Backend
 
-* Node.js
-* Express
-* MongoDB
-* Mongoose
-* Clerk Express
-* JWT
-* Multer
-* Cloudinary
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- Clerk Express
+- JWT
+- Multer
+- Cloudinary
+
+### Artificial Intelligence
+
+- Google Gemini AI
+- Gemini API
 
 ### Database
 
-* MongoDB Atlas
+- MongoDB Atlas
 
-### Deployment
+### Authentication
 
-* Render
-* GitHub
+- Clerk
+- JWT
+
+### Cloud Storage
+
+- Cloudinary
+
+### Deployment & Version Control
+
+- Render
+- GitHub
 
 ---
 
@@ -417,7 +535,9 @@ EMS/
 
 ## ⚙️ Environment Variables
 
-### Frontend
+Configure environment variables separately for the frontend and backend.
+
+### Frontend Configuration
 
 Create:
 
@@ -432,11 +552,9 @@ VITE_API_URL=https://your-backend.onrender.com
 VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 ```
 
-`VITE_` variables are exposed to the frontend, so **never put private secrets here**.
+**Important:** Variables prefixed with `VITE_` are exposed to the frontend. Never store private API keys or secrets in this file.
 
----
-
-### Backend
+### Backend Configuration
 
 Create:
 
@@ -444,62 +562,87 @@ Create:
 server/.env
 ```
 
-Example:
+Add:
 
 ```env
+# MongoDB Atlas
 ATLASDB_URL=your_mongodb_atlas_connection_string
 
+# JWT
 JWT_KEY=your_jwt_secret
 
+# Cloudinary
 CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
 CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
+# Clerk Authentication
 CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 CLERK_SECRET_KEY=your_clerk_secret_key
 
+# Google Gemini AI
+GEMINI_API_KEY=your_gemini_api_key
+
+# Frontend URL
 CLIENT_URL=https://your-frontend.onrender.com
 ```
 
-Never commit `.env` files containing secrets to GitHub.
+Never commit `.env` files containing credentials or secrets to GitHub.
 
 ---
 
-## 💻 Local Development
+## 💻 Local Development Setup
 
-### 1. Clone the repository
+Follow these steps to run EMS locally.
+
+### Prerequisites
+
+Install the following:
+
+- Node.js
+- npm
+- MongoDB Atlas account
+- Clerk account
+- Cloudinary account
+- Google Gemini API key
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
 ```
 
+Navigate to the project directory:
+
 ```bash
 cd EMS
 ```
 
----
-
-### 2. Install frontend dependencies
+### 2. Install Frontend Dependencies
 
 ```bash
 cd frontend
 npm install
 ```
 
-Start the frontend:
+Start the frontend development server:
 
 ```bash
 npm run dev
 ```
 
----
+Frontend runs at:
 
-### 3. Install backend dependencies
+```text
+http://localhost:5173
+```
+
+### 3. Install Backend Dependencies
 
 Open another terminal:
 
 ```bash
-cd server
+cd EMS/server
 npm install
 ```
 
@@ -509,97 +652,85 @@ Start the backend:
 npm start
 ```
 
+Backend runs at:
+
+```text
+http://localhost:5000
+```
+
+Make sure the required environment variables are configured before starting the application.
+
 ---
 
 ## 🔌 API Configuration
 
-The frontend does not use hard-coded localhost API URLs.
+EMS uses environment-based API configuration instead of hard-coded API URLs.
 
-API requests use:
+Example import:
 
-```js
+```javascript
 import API_URL from "../api";
 ```
 
-or the appropriate relative import path.
-
-The API base URL is configured through:
-
-```env
-VITE_API_URL
-```
-
-Example:
+### Local Development
 
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-for local development.
-
-For production:
+### Production
 
 ```env
 VITE_API_URL=https://your-backend.onrender.com
 ```
 
+This allows the frontend to communicate with the appropriate backend environment.
+
 ---
 
 ## 🌐 Production Deployment
 
-EMS can be deployed using **Render**.
+EMS supports deployment using **Render**.
 
-### Backend
+### Backend Deployment
 
-Deploy the `server` directory as a:
-
-```text
-Web Service
-```
+Create a new Render Web Service.
 
 Recommended configuration:
 
-```text
-Root Directory: server
-Build Command: npm install
-Start Command: npm start
-```
+| Setting | Value |
+|---|---|
+| Root Directory | `server` |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
 
-The backend uses:
+The backend should use:
 
-```js
+```javascript
 const PORT = process.env.PORT || 5000;
 ```
 
-and binds to:
+For Render deployment, the server should listen on:
 
 ```text
 0.0.0.0
 ```
 
-for Render deployment.
+Add all required backend environment variables through the Render dashboard.
 
-Add all backend environment variables in the Render dashboard.
+### Frontend Deployment
 
----
-
-### Frontend
-
-Deploy the `frontend` directory as a:
-
-```text
-Static Site
-```
+Create a Render Static Site.
 
 Recommended configuration:
 
-```text
-Root Directory: frontend
-Build Command: npm install && npm run build
-Publish Directory: dist
-```
+| Setting | Value |
+|---|---|
+| Root Directory | `frontend` |
+| Build Command | `npm install && npm run build` |
+| Publish Directory | `dist` |
 
-Add:
+Configure the frontend environment variables:
 
 ```env
 VITE_API_URL=https://your-backend.onrender.com
@@ -610,17 +741,19 @@ VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
 
 ## 🔄 React Router Configuration
 
-Because EMS uses React Router with `BrowserRouter`, the frontend hosting service must rewrite application routes to `index.html`.
+EMS uses React Router with `BrowserRouter`.
 
-For Render, configure a rewrite:
+To support direct navigation and page refreshes, configure a rewrite rule in Render.
 
-```text
-Source: /*
-Destination: /index.html
-Action: Rewrite
-```
+| Setting | Value |
+|---|---|
+| Source | `/*` |
+| Destination | `/index.html` |
+| Action | Rewrite |
 
-This allows routes such as:
+This ensures routes work correctly when accessed directly.
+
+### Example Routes
 
 ```text
 /login
@@ -631,102 +764,131 @@ This allows routes such as:
 /employee-dashboard/profile
 ```
 
-to work correctly when directly accessed or refreshed.
-
 ---
 
-## 🔒 Security
+## 🔒 Security Implementation
 
-The application uses multiple layers of protection:
+EMS implements multiple layers of security.
 
-* Clerk authentication
-* Backend authentication middleware
-* Protected React routes
-* Role-based authorization
-* Company-level data isolation
-* Role hierarchy checks
-* Backend permission validation
-* Environment variables for secrets
-* MongoDB Atlas
-* Cloudinary for image storage
+### Security Features
 
-Frontend route protection alone is **not considered sufficient authorization**. Backend APIs also validate the authenticated user and their permissions.
+- Clerk authentication
+- JWT-based backend authentication
+- Protected frontend routes
+- Backend authentication middleware
+- Role-based authorization
+- Role hierarchy validation
+- Company-level data isolation
+- Backend permission validation
+- Secure environment variable management
+- MongoDB Atlas
+- Cloudinary image storage
 
----
-
-## 📌 Important Notes
-
-### Do not commit secrets
-
-Never commit:
-
-```text
-.env
-.env.local
-```
-
-or credentials such as:
-
-```text
-MongoDB passwords
-JWT secrets
-Clerk secret keys
-Cloudinary API secrets
-```
-
-### Production URLs
-
-Local development:
-
-```text
-Frontend → http://localhost:5173
-Backend  → http://localhost:5000
-```
-
-Production:
-
-```text
-Frontend → https://your-frontend.onrender.com
-Backend  → https://your-backend.onrender.com
-```
+**Important:** Frontend route protection alone is not sufficient. Backend APIs must independently validate authentication, authorization, and company ownership before providing access to protected resources.
 
 ---
 
 ## 🧪 Production Build
 
-To verify that the frontend can be built for production:
+To generate the frontend production build:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-The production files are generated in:
+The production files are generated inside:
 
 ```text
-frontend/dist
+frontend/dist/
 ```
 
-A large JavaScript bundle warning from Vite does not necessarily indicate a build failure if the build completes successfully.
+A Vite bundle-size warning does not necessarily indicate a build failure if the build completes successfully.
 
 ---
 
-## 📈 Future Improvements
+## 📌 Important Notes
 
-Possible future improvements include:
+### Environment Variables
 
-* Advanced employee search and filtering
-* Pagination
-* Attendance management
-* Payroll automation
-* Email notifications
-* Leave balance tracking
-* Employee performance management
-* Audit logs
-* Advanced analytics
-* Automated backups
-* More granular permissions
-* Improved bundle code splitting
+Never commit the following files:
+
+```text
+.env
+.env.local
+```
+
+Never expose sensitive credentials such as:
+
+- MongoDB passwords
+- JWT secrets
+- Clerk secret keys
+- Cloudinary API secrets
+- Gemini API keys
+
+### Application URLs
+
+**Local Development**
+
+```text
+Frontend: http://localhost:5173
+Backend:  http://localhost:5000
+```
+
+**Production**
+
+```text
+Frontend: https://your-frontend.onrender.com
+Backend:  https://your-backend.onrender.com
+```
+
+Replace these placeholder URLs with your actual deployment URLs.
+
+---
+
+## 🚧 Future Improvements
+
+Potential enhancements for future versions:
+
+- Advanced employee search and filtering
+- Pagination
+- Attendance management
+- Payroll automation
+- Email notifications
+- Leave balance tracking
+- Employee performance management
+- Audit logs
+- Advanced analytics and reporting
+- Automated database backups
+- More granular permissions
+- Improved frontend bundle optimization
+- Expanded AI assistant capabilities
+
+---
+
+## 🎯 Project Goals
+
+The primary goal of EMS is to provide organizations with a centralized, secure, and scalable platform for managing employee-related operations.
+
+By combining modern web technologies, role-based authorization, cloud services, and AI integration, EMS aims to simplify workforce management and improve organizational productivity.
+
+---
+
+## 👨‍💻 Author
+
+Om Prakash
+
+---
+
+## ⭐ Support
+
+If you find this project useful, consider giving it a ⭐ on GitHub.
+
+Contributions, suggestions, and feedback are welcome!
+
+---
+
+**Built with ❤️ using React, Node.js, MongoDB, Clerk, Cloudinary, and Google Gemini AI.**
 
 
 
