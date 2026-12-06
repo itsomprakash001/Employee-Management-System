@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import PublicAIChatbot from "../components/ai/PublicAIChatbot";
 
 import {
   SignIn,
@@ -1167,6 +1168,9 @@ const Login = () => {
           © 2026 OM. All rights reserved.
         </p>
 
+        {/* Public AI Chatbot */}
+        <PublicAIChatbot />
+
       </div>
 
       <style>{`
@@ -1266,4 +1270,4 @@ const Login = () => {
   );
 };
 
-export default Login;                                               
+export default Login;                                                                                              
